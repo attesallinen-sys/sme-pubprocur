@@ -1,0 +1,23 @@
+# Local Postgres for Radar development (Phase 1a).
+# From apps/radar: docker compose up -d
+# See CLAUDE.md for connection URL and integration tests.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: radar
+      POSTGRES_PASSWORD: radar_dev
+      POSTGRES_DB: radar
+    ports:
+      - "5432:5432"
+    volumes:
+      - radar_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U radar -d radar"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  radar_pgdata:

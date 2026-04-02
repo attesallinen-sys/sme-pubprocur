@@ -13,9 +13,13 @@ python -m venv .venv
 .\.venv\Scripts\activate
 pip install -e ".[dev]"
 python -m pytest
-python -m ruff check src tests
+python -m ruff check src tests alembic
 ```
 
-Copy `.env.example` to `.env` when you add DB and email (see `CLAUDE.md`).
+Copy `.env.example` to `.env` and set `DATABASE_URL` for local development.
 
-CI: `.github/workflows/radar-ci.yml` runs lint + tests on changes under `apps/radar/`.
+**Local Postgres:** from `apps/radar/`, run `docker compose up -d` (see `CLAUDE.md` for URL and optional connectivity test).
+
+**Migrations:** Alembic revisions `001`–`003` (placeholder, domain schema, source seed). With `DATABASE_URL` set: `python -m alembic upgrade head` from `apps/radar/`. Details: `CLAUDE.md`.
+
+CI: `.github/workflows/radar-ci.yml` runs lint + tests on changes under `apps/radar/` (Postgres integration tests skip unless `DATABASE_URL` is set).

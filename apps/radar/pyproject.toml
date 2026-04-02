@@ -8,7 +8,11 @@ version = "0.1.0"
 description = "SME public procurement radar (v0)"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "alembic>=1.14",
+    "psycopg[binary]>=3.1",
+    "sqlalchemy>=2.0",
+]
 
 [project.optional-dependencies]
 dev = [
@@ -26,7 +30,7 @@ addopts = "-q"
 
 [tool.ruff]
 target-version = "py311"
-src = ["src", "tests"]
+src = ["src", "tests", "alembic"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "W"]

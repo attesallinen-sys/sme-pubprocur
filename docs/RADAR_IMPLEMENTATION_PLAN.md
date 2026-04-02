@@ -2,10 +2,10 @@
 
 **Product:** SME Public Procurement Radar (email-first, €29/mo pilot).  
 **Approach:** Approved **Approach A** from office-hours (minimal viable radar).  
-**Design source of truth:** `~/.gstack/projects/sme-pubprocur/attes-unknown-design-20260401-210428.md` (copy key excerpts here if that path moves).  
+**Design source of truth (product):** [GSTACK_DESIGN.md](./GSTACK_DESIGN.md) (in-repo copy of the approved office-hours design). A mirror may still exist under `~/.gstack/projects/sme-pubprocur/`.  
 **Repo:** All Radar application code lives under **`apps/radar/`**. Do not implement product logic inside **`.agents/skills/gstack/`** (vendored tooling only).
 
-**Status:** Ready to implement after **The Assignment** freezes **sources (2–3), ingest method per source, and v0 profile schema** (see §7).
+**Status:** Phase **1** (DB + ORM + migrations + seed) is implemented; **The Assignment** still freezes **sources (2–3), ingest method per source, and v0 profile schema** before ingest/match UI (see §7).
 
 ---
 
@@ -36,7 +36,7 @@ sme-pubprocur/
 │       ├── src/radar/         # package root (adjust name if you prefer flat layout)
 │       └── tests/
 ├── docs/
-│   ├── GSTACK_DESIGN.md      # Pointer to gstack / office-hours artifacts
+│   ├── GSTACK_DESIGN.md      # Approved office-hours design (full copy in-repo)
 │   └── RADAR_IMPLEMENTATION_PLAN.md   # this file
 └── .agents/skills/gstack/    # Vendored gstack — do not mix Radar domain code here
 ```
@@ -106,8 +106,29 @@ Implement in migrations (Alembic or equivalent). Adjust names to your ORM.
 
 ### Phase 1 — Database and core models
 
-- [ ] Postgres locally (Docker compose under `apps/radar/` or repo `docker-compose.yml` at root — pick one, document it).
-- [ ] Migrations for tables in §4; seed **sources** table with placeholders until freeze.
+Split into sub-tasks so each agent session has a clear **done** boundary. Order: **1a → 1b → 1c**. **Status:** Phase **1c** complete (schema + seed + tests on top of Alembic).
+
+**Phase 1a — Postgres locally**
+
+- [x] Docker Compose for Postgres (`apps/radar/docker-compose.yml`).
+- [x] Document in **`apps/radar/CLAUDE.md`**: how to start/stop DB, connection URL pattern.
+- [x] **`apps/radar/.env.example`**: `DATABASE_URL` (and compose-aligned defaults).
+- [x] **Done:** `docker compose up` from `apps/radar/`; connect via `psql`, `radar.db.check_connection`, or optional pytest `tests/test_postgres_local.py` when `DATABASE_URL` is set. No application schema yet (Phase 1b).
+
+**Phase 1b — Migrations tooling + ORM**
+
+- [x] Add SQLAlchemy (or chosen DB layer) and **Alembic** (or equivalent) under `apps/radar/`, wired to `DATABASE_URL`.
+- [x] Initial Alembic setup: config, `env.py`, `versions/`; empty or minimal first revision if required by tooling.
+- [x] Document in **`CLAUDE.md`**: `alembic upgrade head`, `alembic revision`, how to run against local Docker DB.
+- [x] **Done:** `alembic upgrade head` runs successfully against an empty DB (no domain tables yet is OK if the first migration is truly empty; prefer one migration that creates tables only in 1c).
+
+**Phase 1c — Schema + seed + tests**
+
+- [x] Migrations for tables in **§4** (Sources, Notices with unique `(source_id, external_id)`, Ingest runs, Profiles, Subscriptions, Digest sends, Events — names may differ slightly with ORM).
+- [x] Seed **`sources`** with **placeholder** rows until design freeze.
+- [x] Tests: migration smoke (`test_alembic_migrations.py`), seed + unique constraint (`test_phase1c_schema.py`), ORM metadata (`test_models_metadata.py`).
+- [x] Mark Phase **1a–1c** checkboxes above and keep **`CLAUDE.md`** accurate.
+- [x] **Done:** `pytest` green; Phase 1 complete for handoff to **Phase 2**.
 
 ### Phase 2 — Ingest
 
@@ -206,9 +227,9 @@ Implement in migrations (Alembic or equivalent). Adjust names to your ORM.
 ## 11. Next actions (checklist)
 
 1. Run **The Assignment**; write **freeze decision** (sources + profile schema) into this doc or `docs/RADAR_SCOPE_FREEZE.md`.
-2. Scaffold **`apps/radar/`** + CI + Postgres.
-3. Build phases **1 → 4** before heavy GTM; **5–6** in parallel once events API is stable.
+2. Phase **1c** is complete (schema + seed + tests on top of Alembic). Next: **Phase 2** (ingest).
+3. Build phases **2 → 4** before heavy GTM; **5–6** in parallel once events API is stable.
 
 ---
 
-*Last updated: 2026-04-02 — implementation plan derived from approved Radar design and in-repo eng review.*
+*Last updated: 2026-04-02 — Phase 1c complete (domain schema, placeholder source seed, tests); Phase 2 next (ingest).*
