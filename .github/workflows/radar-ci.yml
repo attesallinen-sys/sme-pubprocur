@@ -1,0 +1,43 @@
+name: Radar CI
+
+on:
+  push:
+    paths:
+      - "apps/radar/**"
+      - ".github/workflows/radar-ci.yml"
+  pull_request:
+    paths:
+      - "apps/radar/**"
+      - ".github/workflows/radar-ci.yml"
+
+defaults:
+  run:
+    working-directory: apps/radar
+
+jobs:
+  lint-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: apps/radar/pyproject.toml
+
+      - name: Install deps
+        run: pip install -e ".[dev]"
+
+      - name: Ruff check
+        run: python -m ruff check src tests
+
+      - name: Ruff format
+        run: python -m ruff format --check src tests
+
+      - name: Pytest
+        run: python -m pytest
