@@ -1,0 +1,27 @@
+# Vendored gstack skills (large copy under .agents/ — omit from remote; restore via vendor copy or submodule if needed)
+.agents/
+
+# Environment
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
